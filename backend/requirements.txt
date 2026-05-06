@@ -1,0 +1,27 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+python-dotenv
+passlib[bcrypt]
+python-jose[cryptography]
+pydantic-settings
+python-multipart
+pywebpush
+opencv-python-headless
+pyzbar
+bcrypt==4.0.1
+websockets
+torch==2.1.0+cpu
+torchvision==0.16.0+cpu
+Pillow
+numpy==1.26.4
+tensorflow-cpu==2.16.1
+scikit-learn
+ultralytics
+twilio>=8.0.0
+easyocr
+openai-clip
+rapidfuzz

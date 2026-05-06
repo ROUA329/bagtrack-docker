@@ -1,0 +1,17 @@
+{
+  "name": "BagTrack",
+  "short_name": "BagTrack",
+  "description": "Suivi de bagages en temps réel",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0f4f8",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icon.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
