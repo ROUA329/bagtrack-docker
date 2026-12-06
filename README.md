@@ -2,12 +2,7 @@
 
 Suivi des bagages de l'enregistrement au check-in jusqu'à leur récupération sur le tapis roulant, avec notification en temps réel du passager (photo + confirmation) et supervision centralisée pour les opérateurs.
 
-Projet de Conception et de Développement (PCD) — École Nationale des Sciences de l'Informatique (ENSI), Université de la Manouba, année universitaire 2025/2026.
 
-**Auteures :** Lyna KAMOUN, Roua HAMROUNI
-**Encadrant :** Prof. Yassine JAMOUSSI
-
----
 
 ## 📌 Contexte
 
@@ -140,24 +135,13 @@ Les notifications WhatsApp (Twilio) et Web Push (VAPID) nécessitent de configur
 
 Les 3 échecs concernent uniquement la reconnaissance visuelle par embeddings CLIP en conditions non contrôlées.
 
-## ⚠️ Limites connues
 
-- **Reconnaissance visuelle (CLIP)** : sensible aux variations d'angle, d'éclairage et à la ressemblance entre bagages ; elle sert de complément au code-barres, pas de méthode autonome.
-- **WebSocket en mémoire** : ne permet pas la mise à l'échelle horizontale du backend (migration vers Redis Pub/Sub à prévoir).
-- **Tests en environnement contrôlé** : réseau WiFi local, webcam intégrée, éclairage constant.
-- **RFID** : disponible dans le formulaire de check-in mais non relié à un dispositif physique.
 
-## 🔭 Perspectives
 
-- **Court terme :** messagerie distribuée pour la mise à l'échelle, davantage de canaux de notification.
-- **Moyen terme :** fine-tuning de CLIP sur un jeu de données de bagages étiquetés, pour mieux distinguer des bagages similaires.
-- **Long terme :** intégration physique du RFID, conformément aux recommandations IATA RP1740c.
 
-## 📷 Captures d'écran
 
-> Ajoute ici des captures de la page de check-in, du suivi en temps réel et du tableau de bord administrateur.
 
-## 👩‍💻 Auteures
+## 👩‍💻 Auteure
 
 - **Roua HAMROUNI** — [GitHub](https://github.com/ROUA329) · roua.hamrouni@ensi-uma.tn
-- **Lyna KAMOUN**
+
