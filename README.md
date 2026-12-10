@@ -1,147 +1,144 @@
-# 🧳 BagTrack — Système de suivi de bagages aéroportuaire
+# 🧳 BagTrack — Airport Baggage Tracking System
 
-Suivi des bagages de l'enregistrement au check-in jusqu'à leur récupération sur le tapis roulant, avec notification en temps réel du passager (photo + confirmation) et supervision centralisée pour les opérateurs.
+Tracking baggage from check-in to retrieval at the baggage carousel, with real-time passenger notifications (photo + confirmation) and centralized operator supervision.
 
+## 📌 Context
 
+Baggage retrieval is one of the most stressful stages of air travel: passengers wait at the carousel without information about their belongings, while operators struggle to quickly detect and resolve logistical anomalies.
 
-## 📌 Contexte
+BagTrack addresses this problem by combining **barcode scanning**, **visual analysis**, and **real-time communication** within a modern web architecture that can be deployed without proprietary infrastructure.
 
-La récupération des bagages est l'une des étapes les plus stressantes d'un voyage aérien : les passagers attendent au carrousel sans information sur leurs affaires, et les opérateurs peinent à détecter et résoudre rapidement les anomalies logistiques.
+## ✨ Features
 
-BagTrack répond à ce problème en combinant **lecture de codes-barres**, **analyse visuelle** et **communication temps réel**, au sein d'une architecture web moderne, déployable sans infrastructure propriétaire.
+### Passenger Side (Mobile-First PWA)
 
-## ✨ Fonctionnalités
+- Secure registration and login (JWT), with role management.
+- **Baggage check-in**: scanning the baggage tag barcode using the smartphone camera, taking photos from multiple angles, and associating the baggage with a flight.
+- Detection mode selection: barcode, visual, or combined.
+- **Real-time tracking** (WebSocket): registered → detected → retrieved.
+- **Notification upon detection** on the carousel, including the captured photo and a confidence score.
+- **Detection confirmation or rejection**, with anomaly reporting.
+- Configurable notifications: WebSocket, Web Push (VAPID), and WhatsApp (Twilio).
 
-### Côté passager (PWA mobile-first)
-- Inscription et connexion sécurisées (JWT), avec gestion des rôles.
-- **Check-in du bagage** : scan du code-barres de l'étiquette avec la caméra du smartphone, photos sous plusieurs angles, association à un vol.
-- Choix du mode de détection : code-barres, visuel ou combiné.
-- **Suivi en temps réel** (WebSocket) : enregistré → détecté → récupéré.
-- **Notification dès la détection** sur le tapis, avec la photo capturée et un indice de confiance.
-- **Confirmation ou rejet** de la détection, avec signalement d'anomalie.
-- Notifications configurables : WebSocket, Web Push (VAPID) et WhatsApp (Twilio).
+### Administrator Side (5-Tab Dashboard)
 
-### Côté administrateur (tableau de bord à 5 onglets)
-- **Dashboard** : indicateurs clés (taux de détection, bagages non réclamés, vols actifs).
-- **Supervision** : état de chaque tapis, vol associé, caméras, bagages en cours ; activation/désactivation manuelle des dispositifs.
-- **Bagages** : liste complète avec passager, vol, statut, couleur et forme.
-- **Anomalies** : traitement et clôture des anomalies signalées.
-- **Configuration** : CRUD des aéroports, vols, tapis et dispositifs.
+- **Dashboard**: key indicators (detection rate, unclaimed baggage, active flights).
+- **Supervision**: status of each carousel, associated flight, cameras, and baggage in progress; manual activation/deactivation of devices.
+- **Baggage**: complete list including passenger, flight, status, color, and shape.
+- **Anomalies**: processing and closure of reported anomalies.
+- **Configuration**: CRUD operations for airports, flights, carousels, and devices.
 
-### Côté système
-- Analyse automatique des photos : couleur dominante, forme, caractéristiques distinctives.
-- Vérification que le bagage détecté appartient bien au vol associé au tapis, et filtrage des bagages inconnus.
-- Désactivation automatique d'un dispositif resté inactif au-delà d'un seuil configurable.
-- Gestion de plusieurs dispositifs de détection avec routage vers le bon passager.
+### System Side
 
-## 🧠 Modes de détection
+- Automatic photo analysis: dominant color, shape, and distinctive features.
+- Verification that detected baggage belongs to the flight associated with the carousel, and filtering of unknown baggage.
+- Automatic deactivation of a device that remains inactive beyond a configurable threshold.
+- Management of multiple detection devices with routing to the correct passenger.
 
-| Mode | Seuil / confiance | Rôle |
+## 🧠 Detection Modes
+
+| Mode | Threshold / Confidence | Role |
 |---|---|---|
-| Code-barres (pyzbar) | 0,99 | Identification certaine par LPN unique |
-| Détecteur d'objets (YOLOv8n) | ≥ 0,60 | Localisation du bagage (valise, sac à dos, sac à main) |
-| Similarité visuelle avec localisation (CLIP) | ≥ 0,55 (cosinus) | Comparaison d'embeddings 512 dimensions |
-| Similarité visuelle sans localisation (CLIP) | ≥ 0,58 (cosinus) | Seuil plus strict sur image entière |
+| Barcode (pyzbar) | 0.99 | Reliable identification using a unique LPN |
+| Object Detector (YOLOv8n) | ≥ 0.60 | Baggage localization (suitcase, backpack, handbag) |
+| Visual Similarity with Localization (CLIP) | ≥ 0.55 (cosine) | Comparison of 512-dimensional embeddings |
+| Visual Similarity without Localization (CLIP) | ≥ 0.58 (cosine) | Stricter threshold on the entire image |
 
-EasyOCR (français/anglais) complète l'analyse, et OpenCV est utilisé pour la couleur (K-means) et la forme (Otsu, Canny, Hough).
+EasyOCR (French/English) complements the analysis, and OpenCV is used for color extraction (K-means) and shape analysis (Otsu, Canny, Hough).
 
 ## 🏗️ Architecture
 
-Architecture n-tiers déployée avec **Docker Compose** (trois conteneurs) et un simulateur caméra exécuté sur la machine hôte :
+A three-tier architecture deployed using **Docker Compose** (three containers), with a camera simulator running on the host machine:
 
-| Composant | Image | Port | Rôle |
+| Component | Image | Port | Role |
 |---|---|---|---|
-| `db` | `postgres:15` | 5433 | Base de données PostgreSQL |
-| `backend` | `python:3.11-slim` | 8000 | API FastAPI + WebSocket + service de vision |
-| `frontend` | `nginx:alpine` | 80 | PWA React compilée + reverse proxy |
-| `camera_simulator` | hors Docker | — | Script Python autonome (accès natif à la webcam) |
+| `db` | `postgres:15` | 5433 | PostgreSQL database |
+| `backend` | `python:3.11-slim` | 8000 | FastAPI API + WebSocket + vision service |
+| `frontend` | `nginx:alpine` | 80 | Compiled React PWA + reverse proxy |
+| `camera_simulator` | Outside Docker | — | Standalone Python script (native webcam access) |
 
-Le frontend joue le rôle de reverse proxy : `/api` et `/ws` sont transmis au backend, et la base n'est accessible que depuis le réseau interne Docker.
+The frontend acts as a reverse proxy: `/api` and `/ws` are forwarded to the backend, and the database is only accessible through the internal Docker network.
 
 ## 🛠️ Technologies
 
-**Backend :** Python 3.11, FastAPI, SQLAlchemy, Pydantic, python-jose (JWT), bcrypt, OpenCV, pyzbar, Ultralytics (YOLOv8n), CLIP ViT-B/32, EasyOCR, Twilio, pywebpush, NumPy
-**Frontend :** React 18, Vite, React Router, Axios, html5-qrcode, WebSocket API (PWA)
-**Base de données :** PostgreSQL 15 (12 tables)
-**Déploiement :** Docker, Docker Compose, nginx
+**Backend:** Python 3.11, FastAPI, SQLAlchemy, Pydantic, python-jose (JWT), bcrypt, OpenCV, pyzbar, Ultralytics (YOLOv8n), CLIP ViT-B/32, EasyOCR, Twilio, pywebpush, NumPy
 
-## 📁 Structure du projet
+**Frontend:** React 18, Vite, React Router, Axios, html5-qrcode, WebSocket API (PWA)
 
-```
+**Database:** PostgreSQL 15 (12 tables)
+
+**Deployment:** Docker, Docker Compose, nginx
+
+## 📁 Project Structure
+
+```text
 BagTrack/
 ├── backend/
-│   ├── main.py                  # Point d'entrée, CORS, routers
-│   ├── models.py                # 12 tables SQLAlchemy
-│   ├── schemas.py               # Schémas Pydantic
-│   ├── dependencies.py          # Authentification et rôles
-│   ├── websocket_manager.py     # Connexions WebSocket par passager
-│   ├── routers/                 # auth, bagages, detections, admin
+│   ├── main.py                  # Entry point, CORS, routers
+│   ├── models.py                # 12 SQLAlchemy tables
+│   ├── schemas.py               # Pydantic schemas
+│   ├── dependencies.py          # Authentication and roles
+│   ├── websocket_manager.py     # WebSocket connections by passenger
+│   ├── routers/                 # auth, baggage, detections, admin
 │   ├── services/                # vision_service, notification_service
-│   └── uploads/                 # Photos capturées
+│   └── uploads/                  # Captured photos
 ├── frontend/
 │   ├── public/manifest.json
-│   └── src/pages/               # Login, CheckIn, Tracking, Profil, Dashboard
-├── camera_simulator/            # Simulateur de caméra (hors Docker)
+│   └── src/pages/               # Login, CheckIn, Tracking, Profile, Dashboard
+├── camera_simulator/            # Camera simulator (outside Docker)
 └── docker-compose.yml
 ```
 
-> Adapte cette arborescence si les noms de dossiers de ton dépôt sont différents.
+> Adapt this directory structure if the folder names in your repository are different.
 
-## 🚀 Installation et lancement
+## 🚀 Installation and Launch
 
-**Prérequis :** Docker et Docker Compose.
+**Prerequisites:** Docker and Docker Compose.
 
 ```bash
-git clone https://github.com/ROUA329/<nom-du-depot>.git
-cd <nom-du-depot>
+git clone https://github.com/ROUA329/<repository-name>.git
+cd <repository-name>
 docker compose up --build
 ```
 
-Une fois démarré :
+Once started:
 
-| Service | Adresse |
+| Service | URL |
 |---|---|
 | Application (PWA) | http://localhost |
-| Documentation interactive de l'API | http://localhost:8000/docs |
+| Interactive API documentation | http://localhost:8000/docs |
 
-Pour utiliser l'application depuis un smartphone sur le même réseau, un tunnel HTTPS est nécessaire (la caméra du navigateur exige HTTPS).
+To use the application from a smartphone on the same network, an HTTPS tunnel is required (the browser camera requires HTTPS).
 
-### Simulateur caméra
+### Camera Simulator
 
-Le simulateur s'exécute **en dehors de Docker** pour accéder à la webcam. Il propose 3 modes : code-barres seul, combiné, image seule.
+The simulator runs **outside Docker** to access the webcam. It provides 3 modes: barcode-only, combined, and image-only.
 
 ```bash
 pip install opencv-python pyzbar ultralytics easyocr requests
-python camera_simulator.py   # adapter au nom du script
+python camera_simulator.py   # adapt to the script name
 ```
 
-### Notifications externes (optionnel)
+### External Notifications (Optional)
 
-Les notifications WhatsApp (Twilio) et Web Push (VAPID) nécessitent de configurer vos propres clés dans les variables d'environnement du backend.
+WhatsApp notifications (Twilio) and Web Push (VAPID) require configuring your own keys in the backend environment variables.
 
-## 📊 Résultats des tests
+## 📊 Test Results
 
-34 cas de test sur 7 modules : authentification, check-in, détection par code-barres, reconnaissance visuelle, concurrence, notifications, tableau de bord.
+34 test cases across 7 modules: authentication, check-in, barcode detection, visual recognition, concurrency, notifications, and dashboard.
 
-| Métrique | Cible | Mesuré |
+| Metric | Target | Measured |
 |---|---|---|
-| Tests réussis | — | **31 / 34 (91 %)** |
-| Latence de notification WebSocket (moyenne) | < 2 s | **0,7 s** |
-| Latence de notification WebSocket (pic) | < 2 s | 1,1 s |
-| Lecture de code-barres (pyzbar) | > 98 % | **99,1 %** (100 essais) |
-| Temps de traitement d'une image | < 3 s | **1,8 s** |
-| Reconnexion WebSocket après coupure | < 10 s | < 5 s |
-| Sessions simultanées isolées | 10/10 | 10/10 |
+| Successful tests | — | **31 / 34 (91%)** |
+| WebSocket notification latency (average) | < 2 s | **0.7 s** |
+| WebSocket notification latency (peak) | < 2 s | 1.1 s |
+| Barcode reading (pyzbar) | > 98% | **99.1%** (100 trials) |
+| Image processing time | < 3 s | **1.8 s** |
+| WebSocket reconnection after disconnection | < 10 s | < 5 s |
+| Isolated concurrent sessions | 10/10 | 10/10 |
 
-Les 3 échecs concernent uniquement la reconnaissance visuelle par embeddings CLIP en conditions non contrôlées.
+The 3 failures concern only visual recognition using CLIP embeddings under uncontrolled conditions.
 
-
-
-
-
-
-
-## 👩‍💻 Auteure
+## 👩‍💻 Author
 
 - **Roua HAMROUNI** — [GitHub](https://github.com/ROUA329) · roua.hamrouni@ensi-uma.tn
-
